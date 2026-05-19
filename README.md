@@ -1,12 +1,10 @@
 # WeekCounter
 
-WeekCounter is a lightweight Windows system tray utility that shows the current ISO 8601 week number in the notification area.
-
-The tray icon displays only the week number for readability, while the tooltip shows the full ISO week and date range.
+WeekCounter is a lightweight Windows system tray utility that shows the current ISO 8601 week number in the notification area. The tray icon displays only the week number for readability, while the tooltip shows the full ISO week and date range.
 
 ## Screenshot
 
-Screenshot coming soon.
+![WeekCounter running in the Windows system tray](assets/screenshots/weekcounter-tray.png)
 
 ## Features
 
@@ -124,4 +122,4 @@ This project was developed as an AI-assisted coding project using OpenAI Codex.
 
 ## License
 
-No license has been selected yet. Until a license is added, all rights are reserved by the repository owner.
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
