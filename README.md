@@ -6,6 +6,10 @@ WeekCounter is a lightweight Windows system tray utility that shows the current 
 
 ![WeekCounter running in the Windows system tray](assets/screenshots/weekcounter-tray.png)
 
+![WeekCounter tooltip showing the ISO week range](assets/screenshots/weekcounter-tooltip.png)
+
+![WeekCounter tray menu with selectable icon color themes](assets/screenshots/weekcounter-color-menu.png)
+
 ## Features
 
 - Runs silently in the Windows notification area.
