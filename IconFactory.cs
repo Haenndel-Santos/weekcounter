@@ -7,17 +7,17 @@ internal static class IconFactory
 {
     private const int CanvasSize = 32;
     private const int Padding = 2;
-    private static readonly Color NeonGreen = Color.FromArgb(57, 255, 20);
 
-    public static Icon CreateWeekIcon(string text)
+    public static Icon CreateWeekIcon(string text, IconTheme theme)
     {
+        IconThemeColors colors = GetThemeColors(theme);
         using var bitmap = new Bitmap(CanvasSize, CanvasSize);
         using Graphics graphics = Graphics.FromImage(bitmap);
 
         graphics.TextRenderingHint = TextRenderingHint.SingleBitPerPixelGridFit;
-        graphics.Clear(Color.Black);
+        graphics.Clear(colors.Background);
 
-        DrawCenteredText(graphics, text);
+        DrawCenteredText(graphics, text, colors);
 
         IntPtr handle = bitmap.GetHicon();
         try
@@ -31,7 +31,7 @@ internal static class IconFactory
         }
     }
 
-    private static void DrawCenteredText(Graphics graphics, string text)
+    private static void DrawCenteredText(Graphics graphics, string text, IconThemeColors colors)
     {
         using Font font = CreateLargestFittingFont(graphics, text);
         Size textSize = TextRenderer.MeasureText(
@@ -50,8 +50,8 @@ internal static class IconFactory
             text,
             font,
             new Point(x, y),
-            NeonGreen,
-            Color.Black,
+            colors.Text,
+            colors.Background,
             TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
     }
 
@@ -79,4 +79,18 @@ internal static class IconFactory
 
         return new Font("Segoe UI", 8f, FontStyle.Bold, GraphicsUnit.Pixel);
     }
+
+    private static IconThemeColors GetThemeColors(IconTheme theme)
+    {
+        return theme switch
+        {
+            IconTheme.ElectricBlue => new IconThemeColors(Color.Black, Color.FromArgb(0, 220, 255)),
+            IconTheme.Amber => new IconThemeColors(Color.Black, Color.FromArgb(255, 176, 0)),
+            IconTheme.White => new IconThemeColors(Color.Black, Color.White),
+            IconTheme.Inverted => new IconThemeColors(Color.White, Color.Black),
+            _ => new IconThemeColors(Color.Black, Color.FromArgb(57, 255, 20))
+        };
+    }
+
+    private sealed record IconThemeColors(Color Background, Color Text);
 }

@@ -10,6 +10,7 @@ WeekCounter is a lightweight Windows system tray utility that shows the current 
 
 - Runs silently in the Windows notification area.
 - Dynamically generates a tray icon with the current ISO week number.
+- Includes five selectable tray icon color themes.
 - Uses ISO 8601 week numbering through `System.Globalization.ISOWeek`.
 - Refreshes automatically while the app is running.
 - Shows a tooltip with the current week and Monday-to-Sunday date range.

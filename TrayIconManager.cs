@@ -6,7 +6,10 @@ internal sealed class TrayIconManager : ApplicationContext
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _currentWeekItem;
     private readonly ToolStripMenuItem _startupItem;
+    private readonly ToolStripMenuItem _iconColorItem;
+    private readonly Dictionary<IconTheme, ToolStripMenuItem> _themeItems = [];
     private readonly System.Windows.Forms.Timer _timer;
+    private readonly AppSettings _settings;
     private DateTime _lastRefreshTime = DateTime.MinValue;
     private DateOnly _lastRefreshDate = DateOnly.MinValue;
     private Icon? _currentIcon;
@@ -14,8 +17,10 @@ internal sealed class TrayIconManager : ApplicationContext
 
     public TrayIconManager()
     {
+        _settings = SettingsManager.Load();
         _currentWeekItem = new ToolStripMenuItem("Current week: --") { Enabled = false };
         var refreshItem = new ToolStripMenuItem("Refresh now", null, (_, _) => RefreshWeekIcon(force: true));
+        _iconColorItem = BuildIconColorMenu();
         _startupItem = new ToolStripMenuItem("Start with Windows", null, (_, _) => ToggleStartup())
         {
             CheckOnClick = false
@@ -28,6 +33,7 @@ internal sealed class TrayIconManager : ApplicationContext
             _currentWeekItem,
             new ToolStripSeparator(),
             refreshItem,
+            _iconColorItem,
             _startupItem,
             new ToolStripSeparator(),
             exitItem
@@ -83,7 +89,7 @@ internal sealed class TrayIconManager : ApplicationContext
 
             if (iconNeedsUpdate)
             {
-                Icon newIcon = IconFactory.CreateWeekIcon(week.IconText);
+                Icon newIcon = IconFactory.CreateWeekIcon(week.IconText, _settings.IconTheme);
                 Icon? oldIcon = _currentIcon;
                 _currentIcon = newIcon;
                 _notifyIcon.Icon = newIcon;
@@ -93,6 +99,52 @@ internal sealed class TrayIconManager : ApplicationContext
         catch (Exception exception)
         {
             ErrorLogger.Log(exception);
+        }
+    }
+
+    private ToolStripMenuItem BuildIconColorMenu()
+    {
+        var iconColorItem = new ToolStripMenuItem("Icon Color");
+
+        AddThemeMenuItem(iconColorItem, IconTheme.NeonGreen, "Neon Green");
+        AddThemeMenuItem(iconColorItem, IconTheme.ElectricBlue, "Electric Blue");
+        AddThemeMenuItem(iconColorItem, IconTheme.Amber, "Amber");
+        AddThemeMenuItem(iconColorItem, IconTheme.White, "White");
+        AddThemeMenuItem(iconColorItem, IconTheme.Inverted, "Inverted");
+
+        UpdateThemeMenuState();
+        return iconColorItem;
+    }
+
+    private void AddThemeMenuItem(ToolStripMenuItem parent, IconTheme theme, string text)
+    {
+        var item = new ToolStripMenuItem(text, null, (_, _) => SelectTheme(theme))
+        {
+            CheckOnClick = false
+        };
+
+        _themeItems[theme] = item;
+        parent.DropDownItems.Add(item);
+    }
+
+    private void SelectTheme(IconTheme theme)
+    {
+        if (_settings.IconTheme == theme)
+        {
+            return;
+        }
+
+        _settings.IconTheme = theme;
+        SettingsManager.Save(_settings);
+        UpdateThemeMenuState();
+        RefreshWeekIcon(force: true);
+    }
+
+    private void UpdateThemeMenuState()
+    {
+        foreach (KeyValuePair<IconTheme, ToolStripMenuItem> themeItem in _themeItems)
+        {
+            themeItem.Value.Checked = themeItem.Key == _settings.IconTheme;
         }
     }
 
@@ -127,6 +179,7 @@ internal sealed class TrayIconManager : ApplicationContext
         try
         {
             _startupItem.Checked = StartupManager.IsEnabled();
+            UpdateThemeMenuState();
         }
         catch (Exception exception)
         {

@@ -12,6 +12,7 @@ WeekCounter was built as a small Windows tray utility focused on a single job: d
 - Added current-user startup support through the Windows Run registry key.
 - Added local error logging for unexpected exceptions.
 - Added a PowerShell install script for copying the published executable into the default installation folder.
+- Added selectable tray icon color themes persisted in a local user settings file.
 
 ## Icon Iterations
 
